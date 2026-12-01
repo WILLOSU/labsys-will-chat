@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabSys · Caminho A (endpoints)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #eef2f7; color: #222; }
+  header { background: #1f5fa8; color: #fff; padding: 14px 24px; font-weight: 700; display: flex; justify-content: space-between; }
+  header a { color: #fff; font-weight: 400; }
+  main { max-width: 560px; margin: 24px auto; padding: 0 16px; }
+  .aviso { background: #fff8e1; border-left: 4px solid #f5c518; padding: 10px 14px; border-radius: 6px; font-size: 14px; margin-bottom: 14px; }
+  .chat { background: #fff; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; height: 460px; }
+  .lista { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #f4f4f4; }
+  .msg { max-width: 80%; padding: 7px 11px; border-radius: 12px; font-size: 14px; }
+  .produtor { align-self: flex-end; background: #1f5fa8; color: #fff; }
+  .will { align-self: flex-start; background: #fff; border: 1px solid #ddd; }
+  .antigas { align-self: center; font-size: 12px; background: none; border: 1px solid #ccc; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+  form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #ddd; }
+  input { flex: 1; padding: 8px 10px; border: 1px solid #ccc; border-radius: 999px; }
+  button[type=submit] { background: #1f5fa8; color: #fff; border: 0; border-radius: 999px; padding: 0 14px; }
+</style>
+</head>
+<body>
+  <header>LabSys · Caminho A <a href="index.html">← voltar ao Caminho B</a></header>
+  <main>
+    <p class="aviso"><strong>Caminho A:</strong> esta tela de chat foi feita do zero <strong>dentro do LabSys</strong>. Ela chama os 2 endpoints do Will (enviar e buscar). Compare o tamanho deste arquivo com a <strong>uma linha</strong> de iframe do Caminho B.</p>
+    <div class="chat">
+      <div class="lista" id="lista"></div>
+      <form id="form">
+        <input id="texto" placeholder="Pergunte sobre laudo ou embrião..." autocomplete="off">
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+  </main>
+
+<script>
+  // Endereço dos endpoints do Will (outro site = outra porta). Aqui entra o CORS.
+  const WILL_API = "http://localhost:4000/api/mensagens";
+
+  // 1. Sessão do LabSys (guardada no navegador, no site do LabSys)
+  let sessao = localStorage.getItem("labsys-sessao");
+  if (!sessao) { sessao = "labsys-" + Date.now(); localStorage.setItem("labsys-sessao", sessao); }
+
+  const lista = document.getElementById("lista");
+  let pagina = 0, totalPaginas = 1;
+
+  function criar(m) {
+    const d = document.createElement("div");
+    d.className = "msg " + m.quem;
+    d.textContent = m.texto;
+    return d;
+  }
+
+  // 2. ENDPOINT "buscar": página 1 = mais novas
+  async function carregar() {
+    const r = await fetch(`${WILL_API}?sessao=${sessao}&pagina=1&tamanho=10`);
+    const dados = await r.json();
+    lista.innerHTML = "";
+    pagina = 1; totalPaginas = dados.totalPaginas;
+    dados.mensagens.forEach(m => lista.appendChild(criar(m)));
+    botaoAntigas();
+    lista.scrollTop = lista.scrollHeight;
+  }
+
+  // 3. Paginação: busca as páginas anteriores
+  function botaoAntigas() {
+    document.querySelector(".antigas")?.remove();
+    if (pagina >= totalPaginas) return;
+    const b = document.createElement("button");
+    b.className = "antigas";
+    b.textContent = `ver mensagens antigas (página ${pagina + 1} de ${totalPaginas})`;
+    b.onclick = async () => {
+      const r = await fetch(`${WILL_API}?sessao=${sessao}&pagina=${pagina + 1}&tamanho=10`);
+      const dados = await r.json();
+      pagina = dados.pagina;
+      b.remove();
+      dados.mensagens.slice().reverse().forEach(m => lista.prepend(criar(m)));
+      botaoAntigas();
+    };
+    lista.prepend(b);
+  }
+
+  // 4. ENDPOINT "enviar"
+  document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const campo = document.getElementById("texto");
+    const texto = campo.value.trim();
+    if (!texto) return;
+    campo.value = "";
+    await fetch(WILL_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessao, texto })
+    });
+    carregar();
+  });
+
+  carregar();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site estranho</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #2b2b2b; color: #eee; }
+  header { background: #8b1e1e; padding: 14px 24px; font-weight: 700; }
+  main { max-width: 900px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .teste { background: #3a3a3a; border-radius: 10px; padding: 16px; }
+  .teste h2 { font-size: 16px; margin-top: 0; }
+  .div-do-chat { background: #fff; height: 300px; border-radius: 8px; overflow: hidden; }
+  .div-do-chat iframe { width: 100%; height: 100%; border: 0; }
+  .resultado { font-family: ui-monospace, monospace; font-size: 13px; background: #222; padding: 10px; border-radius: 6px; white-space: pre-wrap; }
+  .bloqueado { color: #ff8a80; } .liberado { color: #b9f6ca; }
+</style>
+</head>
+<body>
+  <header>Site estranho · não é do laboratório</header>
+  <main>
+    <section class="teste">
+      <h2>Teste 1 · frame-ancestors: tentar abrir o chat numa janela</h2>
+      <div class="div-do-chat">
+        <iframe src="http://localhost:4000/chat.html" title="Tentativa de abrir o chat"></iframe>
+      </div>
+      <p style="font-size:13px">Esperado: a janela fica vazia ou com aviso de bloqueio. Aperte F12 → Console pra ver a mensagem do navegador.</p>
+    </section>
+
+    <section class="teste">
+      <h2>Teste 2 · CORS: tentar chamar o endpoint do Will</h2>
+      <div class="resultado" id="resultado">testando...</div>
+      <p style="font-size:13px">Esperado: "bloqueado". O servidor do Will não autorizou este site.</p>
+    </section>
+  </main>
+
+<script>
+  // Tenta buscar mensagens direto no endpoint do Will
+  fetch("http://localhost:4000/api/mensagens?sessao=qualquer&pagina=1")
+    .then(r => r.json())
+    .then(d => {
+      const el = document.getElementById("resultado");
+      el.className = "resultado liberado";
+      el.textContent = "LIBERADO (não devia!):\n" + JSON.stringify(d, null, 2);
+    })
+    .catch(erro => {
+      const el = document.getElementById("resultado");
+      el.className = "resultado bloqueado";
+      el.textContent = "BLOQUEADO pelo CORS ✔\n\nO navegador não deixou este site ler a resposta do Will.\nDetalhe: " + erro.message;
+    });
+</script>
+</body>
+</html>

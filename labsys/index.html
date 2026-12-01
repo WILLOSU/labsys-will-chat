@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabSys · laudo da FIV</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #eef2f7; color: #222; }
+  header { background: #1f5fa8; color: #fff; padding: 14px 24px; font-weight: 700; display: flex; justify-content: space-between; }
+  header a { color: #fff; font-weight: 400; }
+  main { max-width: 980px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 360px; gap: 20px; }
+  .laudo { background: #fff; border-radius: 10px; padding: 20px; }
+  .laudo h1 { font-size: 20px; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid #e3e3e3; }
+
+  /* a DIV do chat: a caixa padrão onde a janela entra */
+  .div-do-chat { background: #fff; border-radius: 10px; overflow: hidden; height: 460px; }
+  .div-do-chat iframe { width: 100%; height: 100%; border: 0; }
+
+  /* a GOTA: bolinha flutuante no canto */
+  .gota { position: fixed; right: 22px; bottom: 22px; width: 58px; height: 58px; border-radius: 50%; border: 0; background: #1f5fa8; color: #fff; font-size: 24px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+
+  /* a janela da gota, com o MOTION (animação de abrir) */
+  .janela-gota { position: fixed; right: 22px; bottom: 92px; width: 340px; height: 440px; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.25);
+                 opacity: 0; transform: translateY(20px) scale(.9); transform-origin: bottom right; pointer-events: none;
+                 transition: opacity .25s ease, transform .25s ease; }
+  .janela-gota.aberta { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .janela-gota iframe { width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+  <header>LabSys · sistema interno do laboratório <a href="caminho-a.html">ver o Caminho A →</a></header>
+
+  <main>
+    <section class="laudo">
+      <h1>Laudo da FIV · Lote 0427</h1>
+      <table>
+        <tr><th>Doadora</th><td>Vaca 1182 (Nelore)</td></tr>
+        <tr><th>Oócitos coletados</th><td>18</td></tr>
+        <tr><th>Embriões no dia 7</th><td>6</td></tr>
+        <tr><th>Destino</th><td>3 transferidos · 3 congelados</td></tr>
+        <tr><th>Status</th><td>Laudo emitido</td></tr>
+      </table>
+      <p style="font-size:13px;color:#666">Dados inventados, só pra ilustrar.</p>
+    </section>
+
+    <!-- CAMINHO B: a div padrão + UMA linha de iframe. Só isso. -->
+    <div class="div-do-chat">
+      <iframe src="http://localhost:4000/chat.html?cor=azul" title="Chat do Will"></iframe>
+    </div>
+  </main>
+
+  <!-- a GOTA: o mesmo chat, agora numa bolinha flutuante -->
+  <div class="janela-gota" id="janela-gota">
+    <iframe src="http://localhost:4000/chat.html?cor=azul" title="Chat do Will na gota"></iframe>
+  </div>
+  <button class="gota" id="gota" aria-label="Abrir chat">💬</button>
+
+<script>
+  // clica na gota: abre ou fecha a janela (a classe "aberta" liga a animação)
+  document.getElementById("gota").onclick = () =>
+    document.getElementById("janela-gota").classList.toggle("aberta");
+</script>
+</body>
+</html>

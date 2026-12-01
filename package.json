@@ -1,0 +1,15 @@
+{
+  "name": "labsys-will-chat",
+  "version": "1.0.0",
+  "description": "Estudo prático: um chat (Will) dentro de outros sistemas (LabSys e Portal do Produtor) com iframe, endpoints, CORS e frame-ancestors.",
+  "main": "iniciar.js",
+  "scripts": {
+    "start": "node iniciar.js",
+    "staging": "node iniciar.js --staging"
+  },
+  "author": "William de Sousa Mota",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
